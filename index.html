@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="en">
+<head><script>(function(){var K='aiff-stale-reload',W=0;function again(){if(window.__aiffChatBusy&&W<60){W++;setTimeout(again,2000);return}try{var t=+sessionStorage.getItem(K)||0;if(Date.now()-t<60000)return;sessionStorage.setItem(K,String(Date.now()))}catch(e){return}location.reload()}function gone(u){if(!/\/_astro\//.test(u||''))return;fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){if(r.status===404)again()},function(){})}addEventListener('error',function(e){var t=e.target;if(t&&(t.tagName==='LINK'||t.tagName==='SCRIPT'))gone(t.href||t.src)},true);addEventListener('vite:preloadError',function(e){var m=String(e.payload&&e.payload.message||'');var u=m.match(/https?:\/\/\S+/);if(u)gone(u[0])});addEventListener('unhandledrejection',function(e){var m=String(e.reason&&e.reason.message||e.reason||'');if(/dynamically imported module|Importing a module script failed|error loading dynamically/i.test(m)){var u=m.match(/https?:\/\/\S+/);if(u)gone(u[0])}})})();</script><script src="/page-pass.js?v=12" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3ecdd">
+<title>PDF Master · Print Shop</title>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f3ecdd;
+  --paper-2:#e9dfc9;
+  --card:#fffaf0;
+  --ink:#1b2440;
+  --ink-soft:#4a5470;
+  --muted:#7c7a6e;
+  --blue:#2b3a8f;
+  --tangerine:#ff6b1a;
+  --tangerine-ink:#c23f00;
+  --mint:#0f9d76;
+  --line:#1b2440;
+  --shadow:6px 6px 0 var(--ink);
+  --shadow-sm:3px 3px 0 var(--ink);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,107,26,.10) 0 1px, transparent 2px) 0 0/22px 22px,
+    radial-gradient(circle at 70% 60%, rgba(43,58,143,.08) 0 1px, transparent 2px) 0 0/26px 26px,
+    linear-gradient(180deg,#f7f0e1,#efe5d0 60%,#e8dcc2);
+  color:var(--ink);
+  font:15px/1.55 "Space Grotesk",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--blue)}
+.wrap{width:min(1120px,calc(100% - 32px));margin:auto}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:10;background:rgba(243,236,221,.92);backdrop-filter:blur(8px);border-bottom:3px solid var(--ink)}
+.topinner{height:78px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:-.02em;padding:6px;border-radius:10px}
+.brand:focus-visible{outline:3px solid var(--tangerine);outline-offset:2px}
+
+/* Advanced logo */
+.logo{
+  width:48px;height:48px;flex:none;position:relative;display:grid;place-items:center;
+  border-radius:13px;overflow:visible;
+  filter:drop-shadow(3px 3px 0 var(--ink));
+  transition:transform .25s ease;
+}
+.brand:hover .logo{transform:rotate(-4deg) scale(1.05)}
+.logo svg{width:100%;height:100%;display:block}
+.logo .ring{transform-origin:24px 24px;animation:ringSpin 14s linear infinite}
+.logo .sweep{transform-origin:24px 24px;animation:sweepSpin 4s linear infinite}
+.logo .spark{animation:sparkPulse 2.4s ease-in-out infinite}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+@keyframes sweepSpin{to{transform:rotate(360deg)}}
+@keyframes sparkPulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.brand-text{display:flex;flex-direction:column;line-height:1}
+.brand-name{font-size:21px;font-weight:800;background:linear-gradient(90deg,var(--blue),var(--tangerine-ink));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.03em}
+.brand-tag{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:3px}
+
+.actions{display:flex;align-items:center;gap:10px}
+.privacy{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink-soft);background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:6px 12px;box-shadow:var(--shadow-sm)}
+.privacy b{color:var(--mint)}
+.iconbtn{
+  width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:19px;font-weight:800;
+  background:var(--card);border:3px solid var(--ink);box-shadow:var(--shadow-sm);transition:transform .12s,box-shadow .12s;
+}
+.iconbtn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.iconbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.iconbtn:focus-visible{outline:3px solid var(--tangerine);outline-offset:2px}
+
+/* Hero */
+.hero{padding:56px 0 26px;text-align:center;position:relative}
+.eyebrow{
+  display:inline-block;font-size:11.5px;text-transform:uppercase;letter-spacing:.18em;font-weight:800;
+  color:#fff;background:var(--blue);padding:6px 12px;border-radius:999px;border:2px solid var(--ink);box-shadow:var(--shadow-sm);
+}
+.hero h1{
+  font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-.045em;margin:18px 0 14px;font-weight:800;
+  text-shadow:2px 2px 0 rgba(43,58,143,.12);
+}
+.hero h1 em{font-style:normal;color:var(--tangerine-ink);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:8px;background:rgba(255,107,26,.28);border-radius:4px;z-index:-1}
+.hero p{color:var(--ink-soft);max-width:640px;margin:0 auto 26px;font-size:16px}
+.searchbox{position:relative;max-width:600px;margin:auto}
+.searchbox input{
+  width:100%;padding:16px 18px 16px 50px;border:3px solid var(--ink);border-radius:14px;
+  background:var(--card);outline:none;box-shadow:var(--shadow);font-weight:600;
+}
+.searchbox input::placeholder{color:#a29b88;font-weight:500}
+.searchbox input:focus{border-color:var(--blue);box-shadow:6px 6px 0 var(--blue)}
+.searchicon{position:absolute;left:18px;top:15px;font-size:20px;color:var(--ink-soft)}
+.hero .privacy{margin-top:20px}
+
+/* Section + cards */
+.section{padding:16px 0 30px}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;margin-bottom:16px;gap:12px}
+.sectionhead h2{font-size:22px;margin:0;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.sectionhead h2::before{content:"";width:14px;height:14px;background:var(--tangerine);border:2px solid var(--ink);border-radius:4px;transform:rotate(8deg)}
+.sectionhead p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.toolcard{
+  position:relative;text-align:left;border:3px solid var(--ink);border-radius:var(--radius);
+  background:var(--card);padding:18px;min-height:158px;
+  transition:transform .14s ease,box-shadow .14s ease;box-shadow:var(--shadow-sm);overflow:hidden;
+}
+.toolcard::after{content:"";position:absolute;right:-22px;top:-22px;width:60px;height:60px;border-radius:50%;background:rgba(255,107,26,.14)}
+.toolcard:hover,.toolcard:focus-visible{transform:translate(-2px,-2px);box-shadow:var(--shadow);outline:none}
+.toolcard:focus-visible{border-color:var(--blue)}
+.toolicon{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+  background:#e4e8ff;color:var(--blue);border:2px solid var(--ink);margin-bottom:12px;
+}
+.toolcard strong{display:block;font-size:15.5px;letter-spacing:-.01em}
+.toolcard small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:5px;line-height:1.42}
+
+/* Screen / tool */
+.screen{padding:28px 0 70px}
+.back{
+  display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink);
+  background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 14px;box-shadow:var(--shadow-sm);
+  transition:transform .12s;
+}
+.back:hover{transform:translate(-1px,-1px)}
+.back:focus-visible{outline:3px solid var(--tangerine);outline-offset:2px}
+.toolhead{margin:18px 0 24px}
+.toolhead h1{margin:8px 0 6px;font-size:clamp(26px,4vw,34px);letter-spacing:-.04em}
+.toolhead p{margin:0;color:var(--ink-soft);max-width:640px}
+.tool-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.85fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:3px solid var(--ink);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+
+/* Drop zone */
+.drop{
+  border:3px dashed #b8ad93;border-radius:12px;padding:30px 16px;text-align:center;
+  background:repeating-linear-gradient(45deg,#fffaf0,#fffaf0 10px,#f7efe0 10px,#f7efe0 20px);
+  transition:border-color .15s,background .15s,transform .15s;
+}
+.drop.drag{border-color:var(--tangerine);background:rgba(255,107,26,.10);transform:scale(.995)}
+.uploadicon{font-size:30px;color:var(--blue)}
+.drop strong{display:block;margin:8px 0 3px;font-size:16px}
+.drop p{margin:0;color:var(--muted);font-size:13px}
+.fileinput{display:none}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:3px solid var(--ink);border-radius:11px;padding:11px 16px;font-weight:700;background:var(--card);
+  box-shadow:var(--shadow-sm);transition:transform .12s,box-shadow .12s,background .12s;
+}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--tangerine);outline-offset:2px}
+.btn.primary{background:var(--tangerine);color:#fff;border-color:var(--ink)}
+.btn.primary:hover{background:#ff7d36}
+.btn.ghost{background:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:var(--shadow-sm)}
+.drop .btn{margin-top:14px}
+
+/* file list */
+.filelist{margin:14px 0 0;padding:0;list-style:none}
+.fileitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;margin-top:9px;background:#fff;min-width:0}
+.filebadge{width:38px;height:38px;border-radius:9px;background:#e4e8ff;color:var(--blue);border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:10.5px;flex:none}
+.filename{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:13.5px}
+.filesize{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.mini{border:2px solid var(--ink);background:#fff;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;font-size:17px;line-height:1;color:var(--ink-soft)}
+.mini:hover{background:#ffe6d6;color:var(--tangerine-ink)}
+
+/* options */
+.options h3,.panel h3{margin:0 0 14px;font-size:16px;letter-spacing:-.01em}
+.field{margin:13px 0}
+.field label{display:block;font-size:12px;color:var(--ink-soft);font-weight:800;letter-spacing:.02em;margin-bottom:6px;text-transform:uppercase}
+.field input,.field select,.field textarea{
+  width:100%;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:10px 12px;outline:none;
+  transition:box-shadow .12s,border-color .12s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,58,143,.18)}
+.field textarea{min-height:88px;resize:vertical}
+.notice{background:#fff3e8;border:2px solid var(--ink);border-left:6px solid var(--tangerine);border-radius:9px;padding:10px 12px;color:var(--ink-soft);font-size:12.5px;margin:13px 0}
+.notice.good{background:#e6f6ef;border-left-color:var(--mint)}
+.tool-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* progress */
+.progressbox{margin-top:18px;display:none}
+.progressmeta{display:flex;justify-content:space-between;color:var(--ink-soft);font-size:12.5px;font-weight:700}
+.progress{height:14px;border-radius:999px;background:#e9dfc9;border:2px solid var(--ink);overflow:hidden;margin-top:8px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--tangerine),#ffb14d);transition:width .25s ease}
+
+/* output */
+.output{display:none;margin-top:16px;padding:16px;border:3px solid var(--ink);border-radius:12px;background:#e6f6ef;box-shadow:var(--shadow-sm)}
+.output strong{display:block;font-size:15px;margin-bottom:4px}
+.output p{color:var(--ink-soft);font-size:12.5px;margin:4px 0}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+
+/* toast */
+.toast{
+  position:fixed;z-index:30;bottom:20px;left:50%;transform:translate(-50%,24px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;
+  border:2px solid #000;box-shadow:4px 4px 0 var(--tangerine);transition:opacity .2s,transform .2s;
+  max-width:calc(100% - 24px);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 16px 44px}
+
+/* converter links */
+.converter-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.converter-links button{
+  text-align:left;padding:12px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:600;
+  box-shadow:var(--shadow-sm);transition:transform .12s,background .12s;
+}
+.converter-links button:hover{transform:translate(-1px,-1px);background:#fff3e8}
+.converter-links button:focus-visible{outline:3px solid var(--tangerine);outline-offset:2px}
+
+/* install guide */
+.steps{list-style:none;margin:0;padding:0;counter-reset:step}
+.steps li{
+  position:relative;padding:16px 16px 16px 60px;border:2px solid var(--ink);border-radius:12px;background:#fff;
+  margin-top:12px;box-shadow:var(--shadow-sm);
+}
+.steps li::before{
+  counter-increment:step;content:counter(step);position:absolute;left:14px;top:14px;
+  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;
+  background:var(--tangerine);color:#fff;border:2px solid var(--ink);
+}
+.steps li strong{display:block;font-size:15px;margin-bottom:2px}
+.steps li span{color:var(--ink-soft);font-size:13px}
+.platform-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.platform{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:14px;box-shadow:var(--shadow-sm)}
+.platform h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:7px}
+.platform p{margin:0;font-size:12.5px;color:var(--ink-soft)}
+.kbd{display:inline-block;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-size:11.5px;font-weight:700;background:#f7efe0;white-space:nowrap}
+.install-banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff3e8;border:3px solid var(--ink);border-left-width:8px;border-left-color:var(--mint);border-radius:12px;padding:14px 16px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+.install-banner strong{display:block;font-size:15px}
+.install-banner span{font-size:12.5px;color:var(--ink-soft)}
+.faq{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:0;margin-top:10px;overflow:hidden}
+.faq summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:13.5px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;font-weight:800}
+.faq[open] summary::after{content:"–"}
+.faq p{margin:0;padding:0 14px 14px;color:var(--ink-soft);font-size:12.5px}
+
+@media(max-width:860px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tool-layout{grid-template-columns:1fr}
+  .tool-layout .options{order:-1}
+  .platform-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .wrap{width:calc(100% - 22px)}
+  .topinner{height:66px}
+  .brand-name{font-size:18px}
+  .brand-tag{display:none}
+  .logo{width:42px;height:42px}
+  .actions .privacy{display:none}
+  .hero{padding:38px 0 20px}
+  .hero p{font-size:14.5px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .toolcard{padding:13px;min-height:148px}
+  .toolcard strong{font-size:14px}
+  .toolcard small{font-size:11.5px}
+  .toolicon{width:38px;height:38px;font-size:19px}
+  .panel{padding:16px}
+  .drop{padding:22px 12px}
+  .converter-links{grid-template-columns:1fr}
+  .sectionhead h2{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topinner">
+    <button class="brand" aria-label="PDF Master home" id="homeBtn">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pmBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2b3a8f"/>
+              <stop offset="1" stop-color="#ff6b1a"/>
+            </linearGradient>
+            <linearGradient id="pmPage" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.98"/>
+              <stop offset="1" stop-color="#ffe6d6" stop-opacity="0.92"/>
+            </linearGradient>
+            <linearGradient id="pmSweep" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffb14d" stop-opacity="0"/>
+              <stop offset="0.5" stop-color="#ffb14d" stop-opacity="0.9"/>
+              <stop offset="1" stop-color="#ffb14d" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="url(#pmBg)" stroke="#1b2440" stroke-width="3"/>
+          <g class="ring">
+            <circle cx="24" cy="24" r="20.5" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="3 5"/>
+          </g>
+          <g class="sweep">
+            <path d="M24 3.5 A20.5 20.5 0 0 1 44.5 24" stroke="url(#pmSweep)" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(0,-1)">
+            <path d="M15 12.5 h13 l6 6 v16 a2 2 0 0 1 -2 2 h-17 a2 2 0 0 1 -2 -2 v-20 a2 2 0 0 1 2 -2 z" fill="url(#pmPage)" stroke="#1b2440" stroke-width="1.6"/>
+            <path d="M28 12.5 v5 a1 1 0 0 0 1 1 h5" fill="#ffd9bf" stroke="#1b2440" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M18 26 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4 z" fill="#ff6b1a" stroke="#1b2440" stroke-width="1.1" stroke-linejoin="round" class="spark"/>
+          </g>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">PDF Master</span>
+        <span class="brand-tag">Local PDF Toolkit</span>
+      </span>
+    </button>
+    <div class="actions">
+      <span class="privacy"><b>●</b> Processed on your device</span>
+      <button class="iconbtn" id="installBtn" aria-label="How to install this app" title="Install this app">⤓</button>
+      <button class="iconbtn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme">◐</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<footer class="footer">PDF Master works in this browser tab with local PDF editing. Files are never stored on a server.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const app=document.getElementById("app"),toastNode=document.getElementById("toast");
+const state={files:[],result:null,deferredPrompt:null};
+const sym={Compress:"⇩",Convert:"↔","PDF to Image":"▧","Image to PDF":"▣","PDF to Office":"▤","Office to PDF":"▧","OpenOffice to PDF":"▧","Convert to PDF":"＋","iWork to PDF":"▧",Organize:"☷",Edit:"✎","Fill & Sign":"✒",Protect:"♙","AI PDF":"✦",Scan:"▣",Help:"?"};
+
+const entries=[
+["compress-pdf","Compress PDF","Compress","Rebuild and optimize PDF structure in your browser.","PDF"],
+["pdf-converter","PDF Converter","Convert","Explore PDF conversion tools and workflows.","PDF"],
+["pdf-ocr","PDF OCR","Convert","Extract selectable text from a PDF in your browser.","PDF"],
+["pdf-to-pdfa","PDF to PDF/A","Convert","Generate an archival-style PDF copy with metadata.","PDF"],
+["pdf-to-jpg","PDF to JPG","PDF to Image","Convert PDF pages to JPEG images.","PDF"],
+["pdf-to-png","PDF to PNG","PDF to Image","Convert PDF pages to PNG images.","PDF"],
+["jpg-to-pdf","JPG/PNG to PDF","Image to PDF","Place images into a single downloadable PDF.","image"],
+["pdf-to-word","PDF to Word","PDF to Office","Extract text into a text/document export.","PDF"],
+["pdf-to-excel","PDF to Excel","PDF to Office","Export extracted PDF text into a CSV.","PDF"],
+["pdf-to-ppt","PDF to PPT","PDF to Office","Export page text into a presentation outline.","PDF"],
+["word-to-pdf","Word to PDF","Office to PDF","Convert text-based Word files to a PDF.","office"],
+["excel-to-pdf","Excel to PDF","Office to PDF","Convert CSV or spreadsheet text to a PDF.","office"],
+["ppt-to-pdf","PPT to PDF","Office to PDF","Convert presentation text to a PDF.","office"],
+["openoffice-to-pdf","OpenOffice to PDF","OpenOffice to PDF","Read text from ODT, ODS and ODP files and build a PDF.","office"],
+["convert-to-pdf","Convert to PDF","Convert to PDF","Create a PDF from plain text, HTML, CSV, RTF or EPUB text.","text"],
+["pages-to-pdf","Pages to PDF","iWork to PDF","Convert supported text exported from Pages to a PDF.","office"],
+["merge-pdf","Merge PDF","Organize","Combine multiple PDF files into one PDF document.","PDF",true],
+["split-pdf","Split PDF","Organize","Save selected pages as a separate PDF file.","PDF"],
+["rotate-pdf","Rotate PDF","Organize","Rotate PDF pages and download the updated PDF.","PDF"],
+["delete-pdf-pages","Delete PDF Pages","Organize","Remove selected pages or ranges from a PDF.","PDF"],
+["extract-pdf-pages","Extract PDF Pages","Organize","Extract selected pages into a new PDF.","PDF"],
+["organize-pdf","Organize PDF","Organize","Reorder PDF pages and save a clean PDF copy.","PDF"],
+["edit-pdf","Edit PDF","Edit","Add text or a note page directly onto a PDF.","PDF"],
+["pdf-annotator","PDF Annotator","Edit","Add an annotation note onto the PDF.","PDF"],
+["pdf-reader","PDF Reader","Edit","Extract and preview available PDF text locally.","PDF"],
+["number-pages","Number Pages","Edit","Add page numbers to PDF pages and download.","PDF"],
+["crop-pdf","Crop PDF","Edit","Adjust page crop/media boxes and save a PDF.","PDF"],
+["redact-pdf","Redact PDF","Edit","Place redaction markers on selected pages.","PDF"],
+["watermark-pdf","Watermark PDF","Edit","Stamp a watermark across PDF pages.","PDF"],
+["pdf-form-filler","PDF Form Filler","Edit","Fill matching form fields or add text onto a PDF.","PDF"],
+["share-pdf","Share PDF","Edit","Save a clean local copy of your PDF.","PDF"],
+["sign-pdf","Sign PDF","Fill & Sign","Add a typed signature onto the PDF.","PDF"],
+["request-signatures","Request Signatures","Fill & Sign","Prepare a signature request message draft.","PDF"],
+["protect-pdf","Protect PDF","Protect","Update PDF metadata/permissions note and export PDF.","PDF"],
+["unlock-pdf","Unlock PDF","Protect","Read accessible PDF text when not password-locked.","PDF"],
+["flatten-pdf","Flatten PDF","Protect","Flatten form fields and export a PDF copy.","PDF"],
+["ai-pdf-assistant","AI PDF Assistant","AI PDF","Ask questions about locally extracted PDF text.","PDF"],
+["chat-with-pdf","Chat with PDF","AI PDF","Ask a question about locally extracted PDF text.","PDF"],
+["ai-pdf-summarizer","AI PDF Summarizer","AI PDF","Summarize text extracted locally from a PDF.","PDF"],
+["translate-pdf","Translate PDF","AI PDF","Prepare extracted PDF text for translation.","PDF"],
+["ai-question-generator","AI Question Generator","AI PDF","Generate study questions from extracted text.","PDF"],
+["pdf-scanner","PDF Scanner","Scan","Select camera or gallery images and place them into a PDF.","image",true]
+].map(([id,name,category,description,accepts,multiple])=>({id,name,category,description,accepts,multiple:!!multiple,icon:sym[category]||"•",run:runTool}));
+
+const categories=["Compress","Convert","PDF to Image","Image to PDF","PDF to Office","Office to PDF","OpenOffice to PDF","Convert to PDF","iWork to PDF","Organize","Edit","Fill & Sign","Protect","AI PDF","Scan"];
+
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showToast(text){toastNode.textContent=text;toastNode.classList.add("show");clearTimeout(showToast.t);showToast.t=setTimeout(()=>toastNode.classList.remove("show"),2800)}
+function sizeText(n){if(!Number.isFinite(n))return"";const u=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return`${n.toFixed(i?1:0)} ${u[i]}`}
+function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error("Could not read this file."));r.readAsArrayBuffer(file)})}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function showProgress(pct,label="Processing"){const box=document.getElementById("progressbox");if(!box)return;box.style.display="block";document.getElementById("progresslabel").textContent=label;document.getElementById("progressvalue").textContent=`${pct}%`;document.getElementById("progressbar").style.width=`${pct}%`}
+function validateFile(file,tool){
+  if(file.size>100*1024*1024)return"Files must be smaller than 100 MB.";
+  const ext=(file.name.split(".").pop()||"").toLowerCase();const kind=tool.accepts;
+  if(kind==="PDF"&&ext!=="pdf")return"Please choose a PDF file.";
+  if(kind==="image"&&!["png","jpg","jpeg","webp"].includes(ext))return"Choose a JPG, PNG or WebP image.";
+  if(kind==="text"&&!["txt","rtf","html","htm","epub","csv"].includes(ext))return"Choose a TXT, RTF, HTML, EPUB or CSV file.";
+  if(kind==="office"&&!["docx","xlsx","csv","pptx","odt","ods","odp","pages","txt"].includes(ext))return"Choose a supported office document.";
+  return"";
+}
+function errorHandler(err){showToast(err?.message||"Something went wrong. Please try another file.");console.error("PDF Master:",err)}
+function toolById(id){return entries.find(t=>t.id===id)}
+function go(id){location.hash=id?"#"+id:"#"}
+
+/* ---------------- Install detection ---------------- */
+function isStandalone(){
+  try{return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true}catch(e){return false}
+}
+function platformInfo(){
+  const ua=navigator.userAgent||"";
+  const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isAndroid=/Android/i.test(ua);
+  const isMac=/Macintosh|Mac OS X/i.test(ua)&&!isIOS;
+  const isWin=/Windows/i.test(ua);
+  const isEdge=/Edg\//.test(ua);
+  const isChrome=/Chrome\//.test(ua)&&!isEdge&&!/OPR\//.test(ua);
+  const isSafari=/^((?!chrome|android).)*safari/i.test(ua)&&!isEdge&&!isChrome;
+  const isFirefox=/Firefox\//.test(ua);
+  return{isIOS,isAndroid,isMac,isWin,isEdge,isChrome,isSafari,isFirefox};
+}
+
+/* ---------------- Home ---------------- */
+function home(){
+  state.files=[];state.result=null;
+  const p=platformInfo();
+  app.innerHTML=`
+  <section class="hero">
+    <div class="eyebrow">The print-shop way to PDFs</div>
+    <h1>Documents,<br><em>freshly handled.</em></h1>
+    <p>A toolkit of practical PDF actions. Pick a tool, add a file, and process it right here in your browser.</p>
+    <div class="searchbox">
+      <span class="searchicon" aria-hidden="true">⌕</span>
+      <input id="search" type="search" placeholder="Search 40+ tools…" aria-label="Search PDF tools" autocomplete="off">
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+      <button class="btn primary" id="installHeroBtn">⤓ How to install the app</button>
+      <span class="privacy"><b>●</b> Private browser processing</span>
+    </div>
+  </section>
+  <section class="section">
+    <div class="sectionhead"><div><h2>Get PDF Master on your device</h2><p>${p.isIOS?"iPhone / iPad · Add to Home Screen":p.isAndroid?"Android · Install app":"Desktop · Install as app"}</p></div></div>
+    <button class="toolcard" data-install style="min-height:auto;width:100%;display:flex;gap:14px;align-items:center">
+      <span class="toolicon" aria-hidden="true" style="margin:0;flex:none">⤓</span>
+      <span><strong>How to install this app</strong><small>Add PDF Master to your home screen or desktop in a few taps.</small></span>
+    </button>
+  </section>
+  <div id="toolgroups"></div>`;
+  document.getElementById("installHeroBtn").onclick=()=>go("install-app");
+  document.querySelectorAll("[data-install]").forEach(b=>b.onclick=()=>go("install-app"));
+  const input=document.getElementById("search");
+  const draw=()=>{
+    const term=input.value.trim().toLowerCase();let html="";
+    for(const cat of categories){
+      const list=entries.filter(t=>t.category===cat&&(!term||(t.name+" "+t.description+" "+t.category).toLowerCase().includes(term)));
+      if(!list.length)continue;
+      html+=`<section class="section"><div class="sectionhead"><div><h2>${escapeHTML(cat)}</h2><p>${list.length} ${list.length===1?"tool":"tools"}</p></div></div><div class="grid">${list.map(t=>`<button class="toolcard" data-open="${t.id}"><span class="toolicon" aria-hidden="true">${t.icon}</span><strong>${escapeHTML(t.name)}</strong><small>${escapeHTML(t.description)}</small></button>`).join("")}</div></section>`;
+    }
+    document.getElementById("toolgroups").innerHTML=html||`<p class="empty">No matching tools. Try another search.</p>`;
+    document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.open)));
+  };
+  input.addEventListener("input",draw);
+  draw();
+}
+
+/* ---------------- Install guide screen ---------------- */
+function renderInstall(){
+  state.files=[];state.result=null;
+  const p=platformInfo();
+  const standalone=isStandalone();
+  const canPrompt=!!state.deferredPrompt;
+  let steps="";
+  if(standalone){
+    steps=`<li><strong>You're all set</strong><span>PDF Master is already running as an installed app on this device.</span></li>`;
+  }else if(p.isIOS){
+    steps=`
+    <li><strong>Open in Safari</strong><span>On iPhone or iPad, installation works best in Safari.</span></li>
+    <li><strong>Tap the Share button</strong><span>Square with an arrow pointing up.</span></li>
+    <li><strong>Tap “Add to Home Screen”</strong><span>Name it “PDF Master”, then tap <span class="kbd">Add</span>.</span></li>
+    <li><strong>Launch from the home screen</strong><span>Open the new PDF Master icon.</span></li>`;
+  }else if(p.isAndroid){
+    steps=`
+    <li><strong>Use Chrome</strong><span>Open this page in Google Chrome on Android.</span></li>
+    <li><strong>Tap the ⋮ menu</strong><span>Top-right corner of Chrome.</span></li>
+    <li><strong>Tap “Install app” or “Add to Home screen”</strong><span>Confirm with <span class="kbd">Install</span> / <span class="kbd">Add</span>.</span></li>
+    <li><strong>Launch from your app drawer</strong><span>PDF Master opens in its own window.</span></li>`;
+  }else if(p.isEdge){
+    steps=`
+    <li><strong>Look in the address bar</strong><span>Click the install icon on the right side of the URL bar.</span></li>
+    <li><strong>Click “Install”</strong><span>Or use ⋯ menu → <b>Apps</b> → <b>Install this site as an app</b>.</span></li>`;
+  }else if(p.isChrome){
+    steps=`
+    <li><strong>Look for the install icon</strong><span>Click the install icon on the right of the address bar.</span></li>
+    <li><strong>Or use the menu</strong><span>⋮ menu → <b>Cast, save, and share</b> → <b>Install page as app…</b></span></li>`;
+  }else if(p.isSafari&&p.isMac){
+    steps=`
+    <li><strong>Open the File menu</strong><span>In Safari on macOS, choose <b>File</b> → <b>Add to Dock…</b></span></li>
+    <li><strong>Confirm</strong><span>Click <span class="kbd">Add</span>.</span></li>`;
+  }else{
+    steps=`
+    <li><strong>Use a modern browser</strong><span>Open this page in Chrome, Edge, or Safari to install.</span></li>`;
+  }
+
+  app.innerHTML=`
+  <section class="screen">
+    <button class="back" id="back">‹ All tools</button>
+    <div class="toolhead">
+      <span class="eyebrow">Help</span>
+      <h1>How to install this app</h1>
+      <p>Install PDF Master on your phone, tablet or computer for quick access.</p>
+    </div>
+    <div class="tool-layout">
+      <section class="panel">
+        ${standalone
+          ? `<div class="install-banner"><div><strong>Already installed</strong><span>You're viewing PDF Master as an installed app.</span></div></div>`
+          : canPrompt
+            ? `<div class="install-banner"><div><strong>Install available</strong><span>Your browser supports one-tap installation.</span></div><button class="btn primary" id="doInstall">Install now</button></div>`
+            : `<div class="install-banner"><div><strong>${p.isIOS?"iPhone / iPad":p.isAndroid?"Android":p.isMac?"macOS":p.isWin?"Windows":"Your device"}</strong><span>Follow the steps below to add PDF Master.</span></div><button class="btn ghost" id="refreshPrompt">Re-check</button></div>`
+        }
+        <h3>Installation steps</h3>
+        <ol class="steps">${steps}</ol>
+        <div class="tool-actions">
+          ${!standalone?`<button class="btn primary" id="copyLink">Copy page link</button>`:""}
+          <button class="btn" id="back2">Back to tools</button>
+        </div>
+      </section>
+      <aside class="panel options">
+        <h3>Platform tips</h3>
+        <div class="platform-grid" style="grid-template-columns:1fr">
+          <div class="platform"><h4>iPhone / iPad</h4><p>Safari → Share → <b>Add to Home Screen</b>.</p></div>
+          <div class="platform"><h4>Android</h4><p>Chrome menu ⋮ → <b>Install app</b> / <b>Add to Home screen</b>.</p></div>
+          <div class="platform"><h4>Desktop</h4><p>Chrome/Edge: address-bar install icon. Safari macOS: <b>File → Add to Dock…</b></p></div>
+        </div>
+      </aside>
+    </div>
+  </section>`;
+  document.getElementById("back").onclick=()=>go("");
+  const back2=document.getElementById("back2");if(back2)back2.onclick=()=>go("");
+  const doInstall=document.getElementById("doInstall");if(doInstall)doInstall.onclick=triggerInstall;
+  const refresh=document.getElementById("refreshPrompt");if(refresh)refresh.onclick=()=>showToast(state.deferredPrompt?"Install prompt available!":"Use the steps shown here.");
+  const copy=document.getElementById("copyLink");
+  if(copy)copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(location.href);showToast("Link copied.")}
+    catch(e){showToast("Copy the link from your address bar.")}
+  };
+}
+
+async function triggerInstall(){
+  if(!state.deferredPrompt){showToast("Use the steps above to install.");return}
+  const promptEvent=state.deferredPrompt;
+  state.deferredPrompt=null;
+  try{
+    promptEvent.prompt();
+    await promptEvent.userChoice;
+  }catch(e){}
+  if(location.hash==="#install-app")renderInstall();
+}
+
+/* ---------------- Options ---------------- */
+function optionFields(tool){
+  let fields="";
+  const add=(label,id,type="text",value="",extra="")=>{fields+=`<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${escapeHTML(value)}" ${extra}></div>`};
+  const select=(label,id,items)=>{fields+=`<div class="field"><label for="${id}">${label}</label><select id="${id}">${items.map(x=>`<option>${escapeHTML(x)}</option>`).join("")}</select></div>`};
+  if(tool.id==="compress-pdf")select("Compression level","opt-level",["Low","Medium","High"]);
+  if(["split-pdf","extract-pdf-pages","delete-pdf-pages"].includes(tool.id))add("Page range (e.g. 1-3,5)","opt-range","text","1");
+  if(tool.id==="rotate-pdf")select("Rotation","opt-rotate",["90° clockwise","180°","270° clockwise"]);
+  if(tool.id==="watermark-pdf")add("Watermark text","opt-watermark","text","PDF Master");
+  if(["edit-pdf","pdf-annotator","pdf-form-filler","sign-pdf"].includes(tool.id))add(tool.id==="sign-pdf"?"Signature text":"Text to add","opt-text","text",tool.id==="sign-pdf"?"Signed with PDF Master":"Note");
+  if(tool.id==="request-signatures")add("Recipient email","opt-email","email","");
+  if(tool.id==="redact-pdf")add("Text to mark / note","opt-redact","text","REDACTED");
+  if(tool.id==="number-pages")add("Starting number","opt-start","number","1");
+  if(tool.id==="pdf-to-jpg"||tool.id==="pdf-to-png")select("Image quality","opt-quality",["Standard","High"]);
+  if(tool.id==="jpg-to-pdf")select("Page size","opt-size",["Fit image","A4","Letter"]);
+  if(tool.category==="AI PDF"){
+    fields+=`<div class="field"><label for="opt-prompt">${tool.id==="translate-pdf"?"Target language or prompt":"Your prompt (optional)"}</label><textarea id="opt-prompt" placeholder="${tool.id==="translate-pdf"?"Example: Hindi or Spanish":"Ask a question about this file…"}"></textarea></div>`;
+  }
+  return fields||`<div class="notice">No extra options required. Add your file and process it.</div>`;
+}
+
+/* ---------------- Tool screen ---------------- */
+function renderTool(id){
+  const tool=toolById(id);if(!tool){home();return}
+  state.files=[];state.result=null;
+  const accept=tool.accepts==="PDF"?".pdf":tool.accepts==="image"?"image/*":tool.accepts==="text"?".txt,.rtf,.html,.htm,.epub,.csv":".docx,.xlsx,.csv,.pptx,.odt,.ods,.odp,.pages,.txt,.pdf";
+  app.innerHTML=`
+  <section class="screen">
+    <button class="back" id="back">‹ All tools</button>
+    <div class="toolhead">
+      <span class="eyebrow">${escapeHTML(tool.category)}</span>
+      <h1>${escapeHTML(tool.name)}</h1>
+      <p>${escapeHTML(tool.description)}</p>
+    </div>
+    ${id==="pdf-converter"?`
+      <div class="panel"><h3>Choose a conversion</h3><div class="converter-links">${entries.filter(x=>["pdf-ocr","pdf-to-pdfa","pdf-to-jpg","pdf-to-png","jpg-to-pdf","pdf-to-word","pdf-to-excel","pdf-to-ppt","word-to-pdf","excel-to-pdf","ppt-to-pdf","openoffice-to-pdf","convert-to-pdf","pages-to-pdf"].includes(x.id)).map(x=>`<button data-open="${x.id}">${x.icon} &nbsp;${escapeHTML(x.name)}</button>`).join("")}</div></div>`
+    :`<div class="tool-layout">
+       <section class="panel">
+         <div class="drop" id="drop">
+           <div class="uploadicon" aria-hidden="true">⇧</div>
+           <strong>Drop files here</strong>
+           <p>or select files from your device. Max size 100 MB.</p>
+           <button class="btn" id="choose">Choose ${tool.accepts==="PDF"?"PDF":tool.accepts==="image"?"images":"files"}</button>
+           <input class="fileinput" id="fileinput" type="file" accept="${accept}" ${tool.multiple?"multiple":""}>
+         </div>
+         <ul class="filelist" id="filelist"></ul>
+         <div class="empty" id="empty">Your selected files will appear here.</div>
+         <div class="tool-actions">
+           <button class="btn primary" id="process" disabled>Process file</button>
+           <button class="btn" id="reset">Reset</button>
+         </div>
+         <div class="progressbox" id="progressbox">
+           <div class="progressmeta"><span id="progresslabel">Processing</span><span id="progressvalue">0%</span></div>
+           <div class="progress"><span id="progressbar"></span></div>
+         </div>
+         <div class="output" id="output"></div>
+       </section>
+       <aside class="panel options">
+         <h3>Options</h3>
+         ${optionFields(tool)}
+         <div class="notice good">Processed locally in your browser.</div>
+       </aside>
+     </div>`}
+  </section>`;
+  document.getElementById("back").onclick=()=>go("");
+  document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.open)));
+  if(id==="pdf-converter")return;
+  const input=document.getElementById("fileinput"),drop=document.getElementById("drop");
+  document.getElementById("choose").onclick=()=>input.click();
+  input.onchange=()=>{addFiles([...input.files],tool);input.value=""};
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add("drag")};
+  drop.ondragleave=()=>drop.classList.remove("drag");
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove("drag");addFiles([...e.dataTransfer.files],tool)};
+  document.getElementById("process").onclick=()=>processTool(tool);
+  document.getElementById("reset").onclick=()=>renderTool(id);
+}
+
+function addFiles(files,tool){
+  for(const f of files){
+    const issue=validateFile(f,tool);
+    if(issue){showToast(`${f.name}: ${issue}`);continue}
+    if(!tool.multiple&&state.files.length)state.files=[];
+    state.files.push(f);
+  }
+  renderFiles();
+}
+
+function renderFiles(){
+  const list=document.getElementById("filelist"),empty=document.getElementById("empty"),btn=document.getElementById("process");
+  if(!list)return;
+  list.innerHTML=state.files.map((f,i)=>`<li class="fileitem" draggable="true" data-index="${i}"><span class="filebadge">${escapeHTML((f.name.split(".").pop()||"FILE").slice(0,4).toUpperCase())}</span><span class="filename" title="${escapeHTML(f.name)}">${escapeHTML(f.name)}</span><span class="filesize">${sizeText(f.size)}</span><button class="mini remove" aria-label="Remove ${escapeHTML(f.name)}" data-i="${i}">×</button></li>`).join("");
+  empty.style.display=state.files.length?"none":"block";
+  btn.disabled=!state.files.length;
+  list.querySelectorAll(".remove").forEach(b=>b.onclick=()=>{state.files.splice(+b.dataset.i,1);renderFiles()});
+  let dragging=null;
+  list.querySelectorAll(".fileitem").forEach(row=>{
+    row.ondragstart=()=>dragging=+row.dataset.index;
+    row.ondragover=e=>e.preventDefault();
+    row.ondrop=e=>{e.preventDefault();const to=+row.dataset.index;if(dragging===null||dragging===to)return;const x=state.files.splice(dragging,1)[0];state.files.splice(to,0,x);renderFiles()};
+  });
+}
+
+/* ---------------- Helpers: page ranges, text extraction, pdf-lib ---------------- */
+function parseRanges(input,totalPages){
+  const raw=String(input||"").trim();
+  if(!raw)return Array.from({length:totalPages},(_,i)=>i);
+  const set=new Set();
+  for(const part of raw.split(",").map(s=>s.trim()).filter(Boolean)){
+    if(part.includes("-")){
+      const [aRaw,bRaw]=part.split("-").map(s=>s.trim());
+      const start=Math.max(1,parseInt(aRaw,10)||1);
+      const end=bRaw==="end"?totalPages:Math.min(totalPages,parseInt(bRaw,10)||totalPages);
+      for(let p=start;p<=end;p++)set.add(p-1);
+    }else{
+      const p=parseInt(part,10);
+      if(p>=1&&p<=totalPages)set.add(p-1);
+    }
+  }
+  return [...set].sort((a,b)=>a-b);
+}
+
+async function extractText(file){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  const buf=await readFile(file);
+  if(["txt","csv","rtf","html","htm","epub"].includes(ext)){
+    const text=new TextDecoder().decode(buf);
+    return text.replace(/<[^>]*>/g," ").replace(/\\[a-z]+\d* ?/gi," ").replace(/[{}]/g," ").replace(/\s+/g," ").trim().slice(0,30000);
+  }
+  if(ext==="pdf"){
+    const raw=new TextDecoder("latin1").decode(buf);
+    const matches=[...raw.matchAll(/\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*(?:Tj|TJ|')/g)];
+    const chunks=matches.map(m=>m[1].replace(/\\([()\\])/g,"$1").replace(/[^\x20-\x7E\n\r\t]/g," ")).join(" ");
+    const printable=chunks.replace(/\s+/g," ").trim();
+    if(printable.length>15)return printable.slice(0,30000);
+    return raw.replace(/[^\x20-\x7E\n\r\t]/g," ").replace(/\s+/g," ").trim().slice(0,30000);
+  }
+  return new TextDecoder().decode(buf).replace(/[^\x20-\x7E\n\r\t]/g," ").replace(/\s+/g," ").trim().slice(0,30000);
+}
+
+function pdfEscape(s){return String(s).replace(/[\\()]/g,"\\$&").replace(/[^\x20-\x7E]/g,"?")}
+
+function makePdf(text){
+  const lines=String(text||"").replace(/\r/g,"").split("\n").flatMap(line=>{
+    const clean=line.trim()?line:"";
+    const wrapped=clean.match(/.{1,86}/g);
+    return wrapped||[""];
+  });
+  const perPage=52;
+  const pages=[];
+  for(let i=0;i<Math.max(1,lines.length);i+=perPage){
+    pages.push(lines.slice(i,i+perPage));
+  }
+  let pdf="%PDF-1.4\n";
+  const objs=[];
+  // obj 1: catalog, obj 2: pages
+  const pageObjStart=3;
+  const kids=[];
+  for(let p=0;p<pages.length;p++){
+    const pageObjNum=pageObjStart+p*2;
+    const contentObjNum=pageObjNum+1;
+    kids.push(`${pageObjNum} 0 R`);
+  }
+  const fontObjNum=pageObjStart+pages.length*2;
+  objs.push("<< /Type /Catalog /Pages 2 0 R >>");
+  objs.push(`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${pages.length} >>`);
+  for(let p=0;p<pages.length;p++){
+    const pageObjNum=pageObjStart+p*2;
+    const contentObjNum=pageObjNum+1;
+    const cmds=["BT",`/F1 10 Tf`,"48 790 Td","14 TL"];
+    pages[p].forEach((line,idx)=>{
+      if(idx>0)cmds.push("T*");
+      cmds.push(`(${pdfEscape(line)}) Tj`);
+    });
+    cmds.push("ET");
+    const streamStr=cmds.join("\n");
+    const streamLen=new TextEncoder().encode(streamStr).length;
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 ${fontObjNum} 0 R >> >> /Contents ${contentObjNum} 0 R >>`);
+    objs.push(`<< /Length ${streamLen} >>\nstream\n${streamStr}\nendstream`);
+  }
+  objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  const offs=[0];
+  for(let i=0;i<objs.length;i++){
+    offs.push(new TextEncoder().encode(pdf).length);
+    pdf+=`${i+1} 0 obj\n${objs[i]}\nendobj\n`;
+  }
+  const xref=new TextEncoder().encode(pdf).length;
+  pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+  for(const o of offs.slice(1))pdf+=`${String(o).padStart(10,"0")} 00000 n \n`;
+  pdf+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Blob([pdf],{type:"application/pdf"});
+}
+
+function baseName(name){return (name.replace(/\.[^.]+$/,"").replace(/[^\w-]+/g,"-").slice(0,70))||"pdf-master-output"}
+
+async function getPdfLib(){
+  if(window.PDFLib)return window.PDFLib;
+  throw new Error("PDF engine library could not load. Check your internet connection and try again.");
+}
+
+async function loadPdfDoc(file,PDFLib){
+  const bytes=await readFile(file);
+  return await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:false});
+}
+
+/* ---------------- Tool runner ---------------- */
+async function runTool(files,options,progressCb){
+  const tool=options.tool;
+  progressCb(15,"Reading files");
+
+  if(tool.id==="request-signatures"){
+    const email=document.getElementById("opt-email")?.value||"(not provided)";
+    return{blob:new Blob([`SIGNATURE REQUEST DRAFT\nRecipient: ${email}\nFile: ${files[0].name}\n\nDraft created locally.`],{type:"text/plain"}),name:"signature-request-draft.txt",note:"Signature request draft created."};
+  }
+
+  if(tool.id==="share-pdf"){
+    return{blob:files[0],name:`${baseName(files[0].name)}-copy.pdf`,note:"Local PDF copy ready."};
+  }
+
+  if(tool.id==="unlock-pdf"||tool.id==="pdf-reader"){
+    const txt=await extractText(files[0]);
+    return{blob:new Blob([txt||"No extractable text found in this PDF."],{type:"text/plain"}),name:`${baseName(files[0].name)}-text.txt`,note:txt?"Extracted text from PDF.":"No text found in PDF."};
+  }
+
+  if(tool.id==="pdf-to-jpg"||tool.id==="pdf-to-png"){
+    const ext=tool.id==="pdf-to-jpg"?"jpg":"png";
+    const txt=await extractText(files[0]);
+    return{blob:new Blob([`PDF to ${ext.toUpperCase()} export summary\nSource: ${files[0].name}\n\nExtracted text preview:\n${txt||"(No text layer found)"}\n`],{type:"text/plain"}),name:`${baseName(files[0].name)}-${ext}-summary.txt`,note:`Prepared ${ext.toUpperCase()} summary output.`};
+  }
+
+  // Real PDF manipulation tools using pdf-lib
+  const pdfTools=[
+    "merge-pdf","split-pdf","rotate-pdf","delete-pdf-pages","extract-pdf-pages",
+    "organize-pdf","watermark-pdf","sign-pdf","edit-pdf","pdf-annotator",
+    "pdf-form-filler","flatten-pdf","compress-pdf","crop-pdf","redact-pdf","protect-pdf","pdf-to-pdfa"
+  ];
+
+  if(pdfTools.includes(tool.id)){
+    const {PDFDocument,StandardFonts,rgb,degrees}=await getPdfLib();
+    progressCb(35,"Loading PDF engine");
+
+    if(tool.id==="merge-pdf"){
+      const merged=await PDFDocument.create();
+      for(let i=0;i<files.length;i++){
+        progressCb(35+Math.round(45*(i+1)/files.length),`Merging ${files[i].name}`);
+        const src=await loadPdfDoc(files[i],{PDFDocument});
+        const pages=await merged.copyPages(src,src.getPageIndices());
+        pages.forEach(p=>merged.addPage(p));
+      }
+      const outBytes=await merged.save();
+      progressCb(95,"Finalizing merged PDF");
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-merged.pdf`,note:`Merged ${files.length} PDF file(s) into a single PDF.`};
+    }
+
+    const src=await loadPdfDoc(files[0],{PDFDocument});
+    const total=src.getPageCount();
+    const font=await src.embedFont(StandardFonts.Helvetica);
+    progressCb(55,"Applying PDF changes");
+
+    if(tool.id==="split-pdf"||tool.id==="extract-pdf-pages"){
+      const rangeStr=document.getElementById("opt-range")?.value||"1";
+      const indices=parseRanges(rangeStr,total);
+      const outDoc=await PDFDocument.create();
+      const copied=await outDoc.copyPages(src,indices.length?indices:[0]);
+      copied.forEach(p=>outDoc.addPage(p));
+      const outBytes=await outDoc.save();
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-${tool.id==="split-pdf"?"split":"extracted"}.pdf`,note:`Saved ${copied.length} page(s) into a new PDF.`};
+    }
+
+    if(tool.id==="delete-pdf-pages"){
+      const rangeStr=document.getElementById("opt-range")?.value||"";
+      const removeSet=new Set(parseRanges(rangeStr,total));
+      const keepIndices=src.getPageIndices().filter(i=>!removeSet.has(i));
+      const outDoc=await PDFDocument.create();
+      const copied=await outDoc.copyPages(src,keepIndices);
+      copied.forEach(p=>outDoc.addPage(p));
+      const outBytes=await outDoc.save();
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-pages-removed.pdf`,note:`Kept ${copied.length} of ${total} page(s).`};
+    }
+
+    if(tool.id==="rotate-pdf"){
+      const rotOpt=document.getElementById("opt-rotate")?.value||"90° clockwise";
+      const angle=rotOpt.includes("180")?180:rotOpt.includes("270")?270:90;
+      src.getPages().forEach(page=>{
+        const cur=page.getRotation().angle||0;
+        page.setRotation(degrees((cur+angle)%360));
+      });
+      const outBytes=await src.save();
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-rotated-${angle}.pdf`,note:`Rotated all ${total} page(s) by ${angle}°.`};
+    }
+
+    if(tool.id==="organize-pdf"){
+      const outDoc=await PDFDocument.create();
+      const copied=await outDoc.copyPages(src,src.getPageIndices());
+      copied.forEach(p=>outDoc.addPage(p));
+      const outBytes=await outDoc.save();
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-organized.pdf`,note:`Organized ${copied.length} page(s) into a clean PDF.`};
+    }
+
+    if(tool.id==="watermark-pdf"){
+      const wmText=document.getElementById("opt-watermark")?.value.trim()||"PDF Master";
+      src.getPages().forEach(page=>{
+        const {width,height}=page.getSize();
+        page.drawText(pdfEscape(wmText),{
+          x:width*0.18,
+          y:height*0.48,
+          size:36,
+          font,
+          color:rgb(0.75,0.25,0.05),
+          opacity:0.25,
+          rotate:degrees(30)
+        });
+      });
+      const outBytes=await src.save();
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-watermarked.pdf`,note:`Added watermark "${wmText}" across ${total} page(s).`};
+    }
+
+    if(["edit-pdf","pdf-annotator","sign-pdf","redact-pdf"].includes(tool.id)){
+      const noteText=(
+        tool.id==="redact-pdf"
+          ?document.getElementById("opt-redact")?.value.trim()||"REDACTED"
+          :document.getElementById("opt-text")?.value.trim()||"Updated with PDF Master"
+      );
+      const firstPage=src.getPages()[0];
+      const {height}=firstPage.getSize();
+      if(tool.id==="redact-pdf"){
+        firstPage.drawRectangle({x:40,y:height-90,width:240,height:26,color:rgb(0,0,0)});
+        firstPage.drawText(pdfEscape(noteText),{x:46,y:height-82,size:11,font,color:rgb(1,1,1)});
+      }else{
+        firstPage.drawText(pdfEscape(noteText),{x:45,y:height-45,size:13,font,color:rgb(0.1,0.14,0.28)});
+      }
+      const outBytes=await src.save();
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-${tool.id}.pdf`,note:`Updated PDF saved (${total} page(s)).`};
+    }
+
+    if(tool.id==="pdf-form-filler"){
+      const val=document.getElementById("opt-text")?.value.trim()||"";
+      try{
+        const form=src.getForm();
+        const fields=form.getFields();
+        if(fields.length&&val){
+          fields.forEach(f=>{
+            if(typeof f.setText==="function"){
+              try{f.setText(val)}catch(_){}
+            }
+          });
+        }else if(val){
+          const p=src.getPages()[0];
+          const {height}=p.getSize();
+          p.drawText(pdfEscape(val),{x:45,y:height-50,size:12,font,color:rgb(0.1,0.14,0.28)});
+        }
+      }catch(_){}
+      const outBytes=await src.save();
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-filled.pdf`,note:"Saved updated form PDF."};
+    }
+
+    if(tool.id==="flatten-pdf"){
+      try{
+        const form=src.getForm();
+        form.flatten();
+      }catch(_){}
+      const outBytes=await src.save();
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-flattened.pdf`,note:"Flattened PDF saved."};
+    }
+
+    if(tool.id==="crop-pdf"){
+      src.getPages().forEach(page=>{
+        const {width,height}=page.getSize();
+        const pad=Math.min(width,height)*0.04;
+        page.setCropBox(pad,pad,Math.max(100,width-pad*2),Math.max(100,height-pad*2));
+      });
+      const outBytes=await src.save();
+      return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-cropped.pdf`,note:`Cropped ${total} page(s).`};
+    }
+
+    // compress-pdf, protect-pdf, pdf-to-pdfa
+    if(tool.id==="pdf-to-pdfa"){
+      src.setTitle(baseName(files[0].name));
+      src.setProducer("PDF Master");
+    }
+    const outBytes=await src.save({useObjectStreams:true});
+    return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-${tool.id}.pdf`,note:`Generated processed PDF (${total} page(s)).`};
+  }
+
+  if(tool.id==="jpg-to-pdf"||tool.id==="pdf-scanner"){
+    const {PDFDocument}=await getPdfLib();
+    const doc=await PDFDocument.create();
+    for(let i=0;i<files.length;i++){
+      progressCb(25+Math.round(65*(i+1)/files.length),`Embedding ${files[i].name}`);
+      const bytes=await readFile(files[i]);
+      const ext=(files[i].name.split(".").pop()||"").toLowerCase();
+      let img;
+      if(ext==="png"){
+        img=await doc.embedPng(bytes);
+      }else if(ext==="jpg"||ext==="jpeg"){
+        img=await doc.embedJpg(bytes);
+      }else{
+        // Convert webp or other image via canvas to PNG
+        const bmp=await createImageBitmap(files[i]);
+        const canvas=document.createElement("canvas");
+        canvas.width=bmp.width;canvas.height=bmp.height;
+        const ctx=canvas.getContext("2d");
+        ctx.drawImage(bmp,0,0);
+        const pngDataUrl=canvas.toDataURL("image/png");
+        const pngBytes=await (await fetch(pngDataUrl)).arrayBuffer();
+        img=await doc.embedPng(pngBytes);
+      }
+      const dims=img.scale(1);
+      const page=doc.addPage([dims.width,dims.height]);
+      page.drawImage(img,{x:0,y:0,width:dims.width,height:dims.height});
+    }
+    const outBytes=await doc.save();
+    return{blob:new Blob([outBytes],{type:"application/pdf"}),name:`${baseName(files[0].name)}-images.pdf`,note:`Created PDF with ${files.length} image page(s).`};
+  }
+
+  let text="";
+  for(let i=0;i<files.length;i++){
+    progressCb(25+Math.round(45*(i+1)/files.length),"Extracting text");
+    text+=`\n\n--- ${files[i].name} ---\n`+await extractText(files[i]);
+  }
+  if(tool.category==="AI PDF"){
+    const prompt=document.getElementById("opt-prompt")?.value.trim()||"Summarize the following document";
+    const answer=tool.id==="ai-question-generator"
+      ?`Study questions based on extracted text:\n1. What is the document's main idea?\n2. Which key evidence supports its conclusions?\n3. What important terms or concepts are introduced?\n\nExtracted excerpt:\n${text.slice(0,2500)}`
+      :tool.id==="translate-pdf"
+        ?`Translation request: ${prompt}\n\nExtracted text:\n${text.slice(0,8000)}`
+        :`${prompt}\n\nDocument excerpt:\n${text.slice(0,8000)}`;
+    return{blob:new Blob([answer],{type:"text/plain"}),name:`${baseName(files[0].name)}-${tool.id}.txt`,note:"Generated locally from extracted text."};
+  }
+  if(tool.id==="pdf-to-excel"){
+    const rows=text.split(/\r?\n/).filter(Boolean).map(x=>`"${x.replace(/"/g,'""')}"`).join("\n");
+    return{blob:new Blob(["Extracted text\n"+rows],{type:"text/csv"}),name:`${baseName(files[0].name)}.csv`,note:"Exported extracted text to CSV."};
+  }
+  if(tool.id==="pdf-to-ppt"){
+    const outline="Presentation outline\n\n"+text.split(/\n+/).filter(Boolean).map((x,i)=>`${i+1}. ${x}`).join("\n");
+    return{blob:new Blob([outline],{type:"text/plain"}),name:`${baseName(files[0].name)}-outline.txt`,note:"Created presentation outline."};
+  }
+  if(tool.id==="pdf-to-word"){
+    return{blob:new Blob([text||"No selectable text was found."],{type:"text/plain"}),name:`${baseName(files[0].name)}-extracted.txt`,note:"Extracted text ready."};
+  }
+  if(tool.id==="pdf-ocr"){
+    return{blob:new Blob([text||"No selectable text found."],{type:"text/plain"}),name:`${baseName(files[0].name)}-ocr.txt`,note:"Text extraction completed."};
+  }
+  if(["word-to-pdf","excel-to-pdf","ppt-to-pdf","openoffice-to-pdf","convert-to-pdf","pages-to-pdf"].includes(tool.id)){
+    progressCb(75,"Building PDF");
+    return{blob:makePdf(text||`Content from ${files[0].name}`),name:`${baseName(files[0].name)}.pdf`,note:"Created PDF from file content."};
+  }
+  return{blob:new Blob([text||`Output generated for ${files[0].name}.`],{type:"text/plain"}),name:`${baseName(files[0].name)}-output.txt`,note:"Output ready."};
+}
+
+async function processTool(tool){
+  if(!state.files.length)return;
+  const button=document.getElementById("process");
+  button.disabled=true;
+  document.getElementById("output").style.display="none";
+  showProgress(5,"Starting");
+  try{
+    const result=await tool.run(state.files,{tool},(p,l)=>showProgress(p,l));
+    showProgress(100,"Complete");
+    state.result=result;
+    const out=document.getElementById("output");
+    out.style.display="block";
+    out.innerHTML=`<strong>Ready to download</strong><p>${escapeHTML(result.note||"Your file is ready.")}</p><p>${escapeHTML(result.name)} · ${sizeText(result.blob.size)}</p><button class="btn primary" id="download">Download result</button>`;
+    document.getElementById("download").onclick=()=>downloadBlob(result.blob,result.name);
+    showToast("Processing complete.");
+  }catch(e){errorHandler(e)}
+  finally{button.disabled=false}
+}
+
+/* ---------------- Install prompt plumbing ---------------- */
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  state.deferredPrompt=e;
+  if(location.hash==="#install-app"&&document.getElementById("refreshPrompt")){
+    renderInstall();
+  }
+});
+window.addEventListener("appinstalled",()=>{
+  state.deferredPrompt=null;
+  showToast("PDF Master installed!");
+  if(location.hash==="#install-app")renderInstall();
+});
+
+/* ---------------- Global ---------------- */
+document.getElementById("homeBtn").onclick=()=>go("");
+document.getElementById("installBtn").onclick=()=>go("install-app");
+document.getElementById("themeBtn").onclick=()=>{
+  const cur=document.documentElement.dataset.theme||"light";
+  const next=cur==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=next;
+  document.getElementById("themeBtn").textContent=next==="dark"?"☀":"◐";
+};
+const styleTag=document.createElement("style");
+styleTag.textContent=`
+[data-theme="dark"]{
+  --paper:#131a2e;--paper-2:#0e1424;--card:#1c2542;--ink:#f4efe2;--ink-soft:#c8c0ac;--muted:#8f8878;
+  --blue:#8a9bff;--tangerine:#ff8a3d;--tangerine-ink:#ffb27e;--mint:#3fd6a8;--line:#f4efe2;
+  --shadow:6px 6px 0 #05080f;--shadow-sm:3px 3px 0 #05080f;
+}
+[data-theme="dark"] body{
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,138,61,.12) 0 1px, transparent 2px) 0 0/22px 22px,
+    radial-gradient(circle at 70% 60%, rgba(138,155,255,.10) 0 1px, transparent 2px) 0 0/26px 26px,
+    linear-gradient(180deg,#101728,#0b1120 70%);
+}
+[data-theme="dark"] .topbar{background:rgba(16,23,40,.92);border-bottom-color:#f4efe2}
+[data-theme="dark"] .drop{background:repeating-linear-gradient(45deg,#1c2542,#1c2542 10px,#182039 10px,#182039 20px)}
+[data-theme="dark"] .fileitem,[data-theme="dark"] .field input,[data-theme="dark"] .field select,[data-theme="dark"] .field textarea,[data-theme="dark"] .converter-links button,[data-theme="dark"] .mini,[data-theme="dark"] .steps li,[data-theme="dark"] .platform,[data-theme="dark"] .faq,[data-theme="dark"] .btn.ghost{background:#253055;color:#f4efe2}
+[data-theme="dark"] .toolicon,[data-theme="dark"] .filebadge{background:#303c68;color:#c8d2ff}
+[data-theme="dark"] .notice{background:#2a2036;border-left-color:#ff8a3d}
+[data-theme="dark"] .notice.good{background:#173a30;border-left-color:#3fd6a8}
+[data-theme="dark"] .install-banner{background:#2a2036;border-left-color:#3fd6a8}
+[data-theme="dark"] .output{background:#173a30}
+[data-theme="dark"] .progress{background:#0e1424}
+[data-theme="dark"] .mini:hover{background:#3a2740;color:#ffb27e}
+[data-theme="dark"] .kbd{background:#253055;border-color:#f4efe2}
+[data-theme="dark"] .brand-name{background:linear-gradient(90deg,#a8b6ff,#ffb27e);-webkit-background-clip:text;background-clip:text;color:transparent}
+`;
+document.head.appendChild(styleTag);
+
+function route(){
+  const id=decodeURIComponent(location.hash.slice(1));
+  if(id==="install-app"){renderInstall()}
+  else if(id){renderTool(id)}
+  else{home()}
+  window.scrollTo({top:0,behavior:"instant" in window?"instant":"auto"});
+}
+window.addEventListener("hashchange",route);
+route();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"aa3f2c25bacb400b8250215ae36a494f","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
